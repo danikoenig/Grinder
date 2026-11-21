@@ -1,0 +1,16 @@
+Done!
+
+Restart your DAW and rescan plugins. Then search for "Grinder"
+in your plugin list and put it before an instrument.
+Logic Pro: the plugin is under MIDI FX > Audio Units > Dani Koenig.
+Ableton Live: put "Grinder Instrument" on its own MIDI track, then set the
+MIDI input of your synth track to that track ("MIDI From" > Grinder Instrument > Grinder Instrument).
+
+---
+
+Fertig! Starte deine DAW neu und lass die Plugins neu scannen.
+Logic Pro: MIDI FX > Audio Units > Dani Koenig.
+Ableton Live: "Grinder Instrument" auf eine eigene MIDI-Spur legen, dann bei der
+Synth-Spur unter "MIDI From" diese Spur und "Grinder Instrument" wählen.
+
+https://github.com/danikoenig/Grinder

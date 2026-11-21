@@ -1,0 +1,15 @@
+Grinder - free step sequencer (MIDI effect)
+by Dani Koenig
+
+This installs Grinder and Grinder Instrument as:
+- VST3:       /Library/Audio/Plug-Ins/VST3   (Bitwig, Ableton Live, Cubase, Reaper ...)
+- Audio Unit: /Library/Audio/Plug-Ins/Components   (Logic Pro, GarageBand)
+- CLAP:       /Library/Audio/Plug-Ins/CLAP   (Bitwig, Reaper ...)
+
+Ableton Live: use "Grinder Instrument" (instrument with MIDI out).
+Requirements: Apple Silicon Mac (M1 or newer), macOS 11 or newer.
+
+---
+
+Installiert Grinder und Grinder Instrument als VST3, Audio Unit und CLAP.
+Ableton Live: nimm "Grinder Instrument" (Instrument mit MIDI-Ausgang).

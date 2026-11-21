@@ -1,0 +1,76 @@
+GRINDER - INSTALLATION (macOS)
+by Dani Koenig
+https://github.com/danikoenig/Grinder/releases
+
+English below / Deutsch weiter unten
+
+================================================================
+ENGLISH
+================================================================
+
+REQUIREMENTS
+- A Mac with Apple Silicon (M1, M2, M3, M4 ...). Intel Macs are not supported.
+- macOS 11 (Big Sur) or newer.
+- A DAW with VST3 (Bitwig, Ableton Live, Cubase, Studio One, Reaper ...),
+  Audio Units (Logic Pro, GarageBand) or CLAP (Bitwig, Reaper ...).
+
+INSTALL
+Easiest: double-click "Grinder-Installer.pkg" and follow the steps.
+By hand: copy the files from the ZIP into these folders
+  VST3         ->  /Library/Audio/Plug-Ins/VST3
+  Audio Unit   ->  /Library/Audio/Plug-Ins/Components
+  CLAP         ->  /Library/Audio/Plug-Ins/CLAP
+The first time, macOS may block unsigned plugins: System Settings > Privacy & Security > "Open Anyway".
+Then restart your DAW and rescan plugins.
+
+TWO VERSIONS
+- "Grinder" is a MIDI effect: put it before an instrument (Bitwig, Logic, Reaper ...).
+- "Grinder Instrument" is an instrument with MIDI out, made for Ableton Live:
+  1. Put "Grinder Instrument" on its own MIDI track.
+  2. On the track with your synth, set "MIDI From" to the Grinder track and choose "Grinder Instrument".
+  3. Play a key on the Grinder track (or put a clip with notes on it). Set Monitor to "In" on the synth track.
+     The sequence plays on your synth.
+
+HOW TO USE
+Play a key. It becomes the root note of the 16-step sequence. Hold it, or turn LATCH on to let it run.
+Drag the bars to set each step's pitch in semitones from the key you play.
+OCT shifts a step by an octave, SLIDE glides into the next step, ACC plays it with the accent velocity,
+ON / MUTE / SKIP: play, rest, or leave the step out of the sequence.
+
+UNINSTALL
+Double-click "Grinder-Uninstaller.pkg".
+
+================================================================
+DEUTSCH
+================================================================
+
+VORAUSSETZUNGEN
+- Ein Mac mit Apple Silicon (M1, M2, M3, M4 ...). Intel-Macs werden nicht unterstützt.
+- macOS 11 (Big Sur) oder neuer.
+- Eine DAW mit VST3, Audio Units (Logic Pro, GarageBand) oder CLAP.
+
+INSTALLIEREN
+Am einfachsten: "Grinder-Installer.pkg" doppelklicken und den Schritten folgen.
+Von Hand: Dateien aus dem ZIP in diese Ordner kopieren
+  VST3         ->  /Library/Audio/Plug-Ins/VST3
+  Audio Unit   ->  /Library/Audio/Plug-Ins/Components
+  CLAP         ->  /Library/Audio/Plug-Ins/CLAP
+Beim ersten Mal blockiert macOS evtl. unsignierte Plugins: Systemeinstellungen > Datenschutz & Sicherheit > "Dennoch öffnen".
+Danach die DAW neu starten und Plugins neu scannen.
+
+ZWEI VERSIONEN
+- "Grinder" ist ein MIDI-Effekt: vor einen Synth legen (Bitwig, Logic, Reaper ...).
+- "Grinder Instrument" ist ein Instrument mit MIDI-Ausgang für Ableton Live:
+  1. "Grinder Instrument" auf eine eigene MIDI-Spur legen.
+  2. Bei der Spur mit deinem Synth "MIDI From" auf die Grinder-Spur stellen und "Grinder Instrument" wählen.
+  3. Eine Taste auf der Grinder-Spur spielen (oder einen Clip mit Noten drauflegen). Auf der Synth-Spur Monitor auf "In" stellen.
+     Die Sequenz spielt auf deinem Synth.
+
+BEDIENUNG
+Eine Taste spielen: sie ist der Grundton der 16-Step-Sequenz. Halten, oder LATCH einschalten.
+Balken ziehen = Tonhöhe jedes Steps in Halbtönen ab der gespielten Taste.
+OCT = Oktave, SLIDE = gleitet in den nächsten Step, ACC = Accent-Velocity,
+ON / MUTE / SKIP: spielen, Pause, oder Step aus der Sequenz nehmen.
+
+DEINSTALLIEREN
+"Grinder-Uninstaller.pkg" doppelklicken.

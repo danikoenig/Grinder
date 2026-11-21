@@ -1,0 +1,25 @@
+#!/bin/bash
+# Grinder Uninstaller: entfernt VST3 und Audio Unit, auch aus den Benutzer-Ordnern.
+# Projekte, Presets und Einstellungen bleiben erhalten.
+NAME="Grinder"
+ID="ch.danikoenig.grinder"
+
+for base in "/Library" /Users/*/Library; do
+  [ -d "$base" ] || continue
+  rm -rf "$base/Audio/Plug-Ins/VST3/$NAME.vst3"
+  rm -rf "$base/Audio/Plug-Ins/Components/$NAME.component"
+  rm -rf "$base/Audio/Plug-Ins/CLAP/$NAME.clap"
+  for v in "Instrument"; do
+    rm -rf "$base/Audio/Plug-Ins/VST3/$NAME $v.vst3"
+    rm -rf "$base/Audio/Plug-Ins/Components/$NAME $v.component"
+    rm -rf "$base/Audio/Plug-Ins/CLAP/$NAME $v.clap"
+  done
+done
+
+pkgutil --forget "$ID.vst3" >/dev/null 2>&1
+pkgutil --forget "$ID.au" >/dev/null 2>&1
+pkgutil --forget "$ID.clap" >/dev/null 2>&1
+
+# Audio-Unit-Cache neu einlesen lassen
+killall -9 AudioComponentRegistrar >/dev/null 2>&1
+exit 0

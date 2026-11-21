@@ -1,0 +1,52 @@
+#pragma once
+
+#include "PluginProcessor.h"
+#include "Look.h"
+#include "Knob.h"
+#include "Widgets.h"
+
+class GrinderEditor : public juce::AudioProcessorEditor, private juce::Timer
+{
+public:
+    explicit GrinderEditor (GrinderProcessor&);
+    ~GrinderEditor() override;
+
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+    void timerCallback() override;   // oeffentlich, damit tests/GuiSnapshot.cpp es aufrufen kann
+
+private:
+    void repaintArea (juce::Rectangle<int> r) { repaint (r.toFloat().transformedBy (juce::AffineTransform::scale (scale)).getSmallestIntegerContainer().expanded (2)); }
+
+    GrinderProcessor& processor;
+    GrLookAndFeel lnf;
+    juce::TooltipWindow tooltips { this, 700 };
+    float scale = 1.0f;
+
+    juce::TextButton randomButton { "RANDOM" }, initButton { "INIT" }, stopButton { "STOP" };
+
+    // PLAY
+    juce::ToggleButton onButton { "SEQ ON" }, latchButton { "LATCH" }, quantButton { "QUANTIZE" }, thruButton { "THRU" };
+    // TIMING
+    juce::ComboBox rateBox;
+    std::unique_ptr<ChoiceSwitch> orderSwitch;
+    Knob kLen, kGate, kSwing, kTempo;
+    // RANDOM
+    Knob kRnd, kVelRnd;
+    juce::ToggleButton rndPButton { "PITCH" }, rndOButton { "OCT" }, rndAButton { "ACC" };
+    // OUTPUT
+    juce::ComboBox outBox;
+    Knob kVel, kAcc;
+
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> onAtt, latchAtt, quantAtt, thruAtt, rndPAtt, rndOAtt, rndAAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> rateAtt, outAtt;
+
+    std::array<std::unique_ptr<StepColumn>, gr::kSteps> cols;
+
+    juce::Rectangle<int> cardPlay, cardTiming, cardRandom, cardOutput, cardSteps;
+    juce::Rectangle<int> rootBox, nowBox, rateLabel, orderLabel;
+    int shownStage = -2, shownRoot = -2, shownNote = -2;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GrinderEditor)
+};
