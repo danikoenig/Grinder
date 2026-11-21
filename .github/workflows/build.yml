@@ -67,6 +67,8 @@ jobs:
           cp -R "$INST/AU/Grinder Instrument.component" "pkg/Grinder/"
           cp -R "$INST/CLAP/Grinder Instrument.clap" "pkg/Grinder/"
           cp INSTALL.txt "pkg/Grinder/INSTALL.txt"
+          cp docs/Grinder-Manual-EN.pdf docs/Grinder-Manual-DE.pdf "pkg/Grinder/"
+          cp docs/Grinder-Manual-EN.pdf docs/Grinder-Manual-DE.pdf dist/
           ditto -c -k --keepParent "pkg/Grinder" "dist/Grinder-macOS-arm64.zip"
 
       - name: Build installer (.pkg)
@@ -128,6 +130,7 @@ jobs:
           path: |
             dist/*.zip
             dist/*.pkg
+            dist/*.pdf
 
       - name: Release (bei Tag v* oder Commit mit [release])
         if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]'))
@@ -141,6 +144,7 @@ jobs:
           files: |
             dist/*.zip
             dist/*.pkg
+            dist/*.pdf
 
       - name: Remove older releases (only the newest stays)
         if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[release]'))
