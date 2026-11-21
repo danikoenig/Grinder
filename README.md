@@ -1,5 +1,7 @@
 # Grinder
 
+**Manual (PDF):** [English](https://github.com/danikoenig/Grinder/releases/latest/download/Grinder-Manual-EN.pdf) | [Deutsch](https://github.com/danikoenig/grinder/releases/latest/download/Grinder-Manual-DE.pdf)
+
 Free 16-step sequencer for macOS (Apple Silicon), VST3, CLAP and Audio Unit (MIDI FX, plus an instrument version with MIDI out for Ableton Live).
 By Dani Koenig. The step sequencer of [The One](https://github.com/danikoenig/TheOne) as a stand-alone plugin: MIDI in, MIDI out.
 
