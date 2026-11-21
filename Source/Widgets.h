@@ -63,9 +63,12 @@ private:
     juce::ParameterAttachment att;
 };
 
+struct ReelAccess;   // nur fuer tests/ReelRender.cpp (Layout-Daten fuer das Reel)
+
 // Eine Spalte des Sequencers: Lauf-LED, Pitch-Balken (+-24 Halbtoene), Oktave, Slide, Accent, Step-Modus
 class StepColumn : public juce::Component, public juce::TooltipClient
 {
+    friend struct ReelAccess;
 public:
     StepColumn (GrinderProcessor& p, int index)
         : proc (p), idx (index)

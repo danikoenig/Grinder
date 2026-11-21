@@ -19,6 +19,7 @@ public:
 private:
     void repaintArea (juce::Rectangle<int> r) { repaint (r.toFloat().transformedBy (juce::AffineTransform::scale (scale)).getSmallestIntegerContainer().expanded (2)); }
 
+    friend struct ReelAccess;   // nur fuer tests/ReelRender.cpp
     GrinderProcessor& processor;
     GrLookAndFeel lnf;
     juce::TooltipWindow tooltips { this, 700 };
