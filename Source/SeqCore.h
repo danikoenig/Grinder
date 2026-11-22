@@ -27,7 +27,7 @@ enum Order { kFwd = 0, kRev = 1, kPing = 2, kRnd = 3 };
 struct Step
 {
     int pitch = 0;        // Halbtoene, -24..24
-    int oct = 0;          // -1, 0, +1
+    int oct = 0;          // -2..+2
     bool slide = false;   // gleitet in den naechsten Step (Legato-Ueberlappung)
     bool accent = false;
     int mode = kOn;
@@ -92,6 +92,8 @@ public:
         }
         else
         {
+            if (running && wasHost && ! hostRun)
+                stopRun (0);   // DAW gestoppt: Sequenz stoppt mit, auch im Latch-Modus
             const bool jump = haveEnd && std::fabs (beat0 - expectedEnd) > 1.0e-3;
             if (running && (jump || (hostRun && ! wasHost)))
             {
@@ -106,6 +108,8 @@ public:
                 k = firstPulseAtOrAfter (beat0);   // Raster geaendert: keine Doppeltrigger
             if (running && ! cfg->latch && keys.empty())
                 stopRun (0);
+            if (! running && hostRun && ! wasHost && ! keys.empty())
+                startRun (0);   // DAW startet, Taste wird noch gehalten
         }
         lastRate = cfg->rate; lastSwing = cfg->swing;
 
@@ -262,8 +266,11 @@ private:
         }
         if (cfg->rndOct && roll())
         {
-            const int d = nextBool() ? 1 : -1;
-            oct = (oct + d > 1 || oct + d < -1) ? oct - d : oct + d;
+            // Sprung auf eine andere Oktave im Bereich -2..+2 (kleine Spruenge bevorzugt)
+            static const int jumps[] = { -2, -1, -1, 1, 1, 2 };
+            int cand[6], nc = 0;
+            for (int j : jumps) if (oct + j >= -2 && oct + j <= 2) cand[nc++] = j;
+            if (nc > 0) oct += cand[nextInt (nc)];
         }
         if (cfg->rndAcc && roll()) acc = ! acc;
 

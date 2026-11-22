@@ -236,10 +236,53 @@ static void testPanic()
     CHECK (out.size() <= 1, "events %zu", out.size());
 }
 
+static void testHostStopLatch()
+{
+    // Latch an, Taste losgelassen: Sequenz laeuft. DAW stoppt -> Sequenz muss mit stoppen.
+    Sim m; m.s.latch = true;
+    m.key (100, true, 60); m.key (3000, false, 60);
+    m.run (44100, 512);
+    CHECK (m.core.isRunning(), "laeuft vor Stop");
+    const size_t before = m.evs.size();
+    m.host = false; m.input.clear();
+    m.run (44100, 512);
+    CHECK (! m.core.isRunning(), "gestoppt nach DAW-Stop");
+    size_t ons = 0;
+    for (size_t i = before; i < m.evs.size(); ++i) if (m.evs[i].on) ++ons;
+    CHECK (ons == 0, "keine neuen Noten nach DAW-Stop (%zu)", ons);
+    // hoechstens ein Note-Off beim Stop, danach nichts mehr haengend
+    int open = 0; for (auto& e : m.evs) open += e.on ? 1 : -1;
+    CHECK (open == 0, "haengende Noten %d", open);
+    // Neue Taste bei stehender DAW: freier Lauf wie bisher
+    m.key (100, true, 62);
+    m.run (44100, 512);
+    CHECK (m.core.isRunning(), "freier Lauf bei stehender DAW");
+}
+
+static void testOctaves()
+{
+    Sim m; m.s.steps[0].oct = 2; m.s.steps[1].oct = -2; m.s.len = 2; m.s.rate = 4;
+    m.key (0, true, 48);
+    m.run (44100, 512);
+    auto on = m.ons();
+    CHECK (on.size() >= 4, "size %zu", on.size());
+    bool hi = false, lo = false;
+    for (auto& e : on) { hi |= e.note == 48 + 24; lo |= e.note == 48 - 24; }
+    CHECK (hi && lo, "+2 und -2 Oktaven: hi %d lo %d", hi, lo);
+    // Random-Oktave bleibt im Bereich -2..+2
+    Sim r; r.s.rnd = 1.0f; r.s.rndOct = true; r.s.len = 4; r.s.rate = 6;
+    r.key (0, true, 60);
+    r.run (44100 * 4, 512);
+    bool bad = false, two = false;
+    for (auto& e : r.ons()) { const int d = e.note - 60; if (d % 12 != 0 || d < -24 || d > 24) bad = true; if (d == 24 || d == -24) two = true; }
+    CHECK (! bad, "Random-Oktave ausserhalb -2..+2");
+    CHECK (two, "Random erreicht auch +-2");
+}
+
 int main()
 {
     testQuantTiming(); testFreeStart(); testOrders(); testSlideAccent(); testKeys(); testSwing();
-    testBlockIndependence(); testTransportJump(); testStopStart(); testPanic();
+    testBlockIndependence(); testTransportJump(); testStopStart(); testPanic(); testHostStopLatch(); testOctaves();
     std::printf ("%d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;
 }

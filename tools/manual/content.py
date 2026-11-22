@@ -26,7 +26,7 @@ CONTENT = {
  "sections": [
   ("#e0a800", "PLAY", [
     ("SEQ ON", "Sequencer on. Off: the plugin passes your notes straight through."),
-    ("LATCH", "The sequence keeps running after you let go of the key. A new key changes the root."),
+    ("LATCH", "The sequence keeps running after you let go of the key. A new key changes the root. It still stops when you stop the DAW."),
     ("QUANTIZE", "Quantize start: the first step waits for the next grid line of the DAW. Off: it starts the moment you press the key."),
     ("THRU", "Also sends the notes you play, next to the sequence."),
     ("ROOT / NOW", "ROOT shows the key you hold. NOW shows the note that sounds."),
@@ -45,7 +45,7 @@ CONTENT = {
   ("#ff4d5e", "RANDOM", [
     ("CHANCE", "How often the random switches change a step while it plays."),
     ("PITCH", "Switch: sometimes plays the pitch of another step."),
-    ("OCT", "Switch: sometimes jumps an octave up or down."),
+    ("OCT", "Switch: sometimes jumps one or two octaves up or down."),
     ("ACC", "Switch: sometimes flips the accent of a step."),
     ("VEL RND", "Random velocity variation per note, so it sounds less mechanical."),
   ]),
@@ -56,7 +56,7 @@ CONTENT = {
   ]),
   ("#ff7a2f", "STEPS", [
     ("Bar", "Pitch of the step in semitones from the key you play, -24 to +24. Drag the bar."),
-    ("OCT", "Shifts the step one octave down or up (-1, 0, +1)."),
+    ("OCT", "Shifts the step by up to two octaves (-2 to +2). Click steps through 0, +1, +2, -2, -1, right-click goes back."),
     ("SLIDE", "Glides into the next step without a new attack (legato overlap)."),
     ("ACC", "Plays the step with the accent velocity."),
     ("ON / MUTE / SKIP", "Button at the bottom of each step. ON plays the step. MUTE is a rest. SKIP leaves the step out of the sequence."),
@@ -105,7 +105,7 @@ CONTENT = {
  "sections": [
   ("#e0a800", "PLAY", [
     ("SEQ ON", "Sequencer an. Aus: Das Plugin lässt deine Noten direkt durch."),
-    ("LATCH", "Die Sequenz läuft weiter, wenn du die Taste loslässt. Eine neue Taste ändert den Grundton."),
+    ("LATCH", "Die Sequenz läuft weiter, wenn du die Taste loslässt. Eine neue Taste ändert den Grundton. Sie stoppt trotzdem, wenn du die DAW stoppst."),
     ("QUANTIZE", "Quantisierter Start: Der erste Step wartet auf die nächste Rasterlinie der DAW. Aus: Start im Moment des Tastendrucks."),
     ("THRU", "Sendet zusätzlich die Noten, die du spielst."),
     ("ROOT / NOW", "ROOT zeigt die gehaltene Taste. NOW zeigt die klingende Note."),
@@ -124,7 +124,7 @@ CONTENT = {
   ("#ff4d5e", "RANDOM", [
     ("CHANCE", "Wie oft die Zufallsschalter einen Step beim Abspielen verändern."),
     ("PITCH", "Schalter: spielt manchmal die Tonhöhe eines anderen Steps."),
-    ("OCT", "Schalter: springt manchmal eine Oktave hoch oder runter."),
+    ("OCT", "Schalter: springt manchmal ein oder zwei Oktaven hoch oder runter."),
     ("ACC", "Schalter: dreht manchmal den Akzent eines Steps um."),
     ("VEL RND", "Zufällige Velocity-Schwankung pro Note, damit es weniger mechanisch klingt."),
   ]),
@@ -135,7 +135,7 @@ CONTENT = {
   ]),
   ("#ff7a2f", "STEPS", [
     ("Balken", "Tonhöhe des Steps in Halbtönen ab der gespielten Taste, -24 bis +24. Balken ziehen."),
-    ("OCT", "Verschiebt den Step eine Oktave runter oder hoch (-1, 0, +1)."),
+    ("OCT", "Verschiebt den Step um bis zu zwei Oktaven (-2 bis +2). Klick schaltet 0, +1, +2, -2, -1 durch, Rechtsklick geht zurück."),
     ("SLIDE", "Gleitet in den nächsten Step, ohne neuen Anschlag (Legato-Überlappung)."),
     ("ACC", "Spielt den Step mit der Akzent-Velocity."),
     ("ON / MUTE / SKIP", "Taste unten an jedem Step. ON spielt den Step. MUTE ist eine Pause. SKIP nimmt den Step aus der Sequenz."),

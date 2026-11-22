@@ -10,16 +10,16 @@ By Dani Koenig. The step sequencer of [The One](https://github.com/danikoenig/Th
 ## How it works
 
 Play a key. It becomes the root note of the sequence and the 16 steps play from there, in time with the DAW tempo.
-Hold the key, or switch LATCH on to let it run. Every new key you play changes the root, so you can play the sequence like a bassline.
+Hold the key, or switch LATCH on to let it run (it stops when the DAW stops). Every new key you play changes the root, so you can play the sequence like a bassline.
 
 ## Features
 
-- **16 steps**, each with **Pitch** (drag the bar, -24 to +24 semitones from the key you play), **Octave** (off, +1, -1), **Slide**, **Accent** and **ON / MUTE / SKIP**
+- **16 steps**, each with **Pitch** (drag the bar, -24 to +24 semitones from the key you play), **Octave** (-2 to +2), **Slide**, **Accent** and **ON / MUTE / SKIP**
 - **Slide** glides into the next step: the next note starts before the old one ends (legato overlap), so a mono synth with glide slides like a 303. The same pitch ties instead of retriggering
 - **Order**: forward, reverse, ping-pong, random. Skipped steps are left out of the sequence, muted steps are rests
 - **Length** 1 to 16, **Rate** 1/2 to 1/32T synced to the DAW tempo, **Gate** up to legato, **Swing**
 - **Quantize**: the first step waits for the DAW grid. Off = starts the moment you press the key
-- **Random**: a chance (and Pitch / Oct / Acc switches) that lets steps borrow another step's pitch, jump an octave or flip the accent while they play, plus random velocity
+- **Random**: a chance (and Pitch / Oct / Acc switches) that lets steps borrow another step's pitch, jump one or two octaves or flip the accent while they play, plus random velocity
 - **Velocity** and **Accent velocity**, MIDI out channel 1 to 16
 - **Thru**: also send the keys you play. SEQ ON off makes the plugin transparent
 - **RANDOM** rolls a new pattern, **INIT** resets everything, **STOP** silences the sequence (also with LATCH on)

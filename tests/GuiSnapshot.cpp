@@ -31,7 +31,7 @@ int main (int argc, char** argv)
         set (ParamIDs::acc (i), (i == 0 || i == 4 || i == 9 || i == 12) ? 1.0f : 0.0f);
         set (ParamIDs::slide (i), (i == 2 || i == 6 || i == 13) ? 1.0f : 0.0f);
     }
-    set (ParamIDs::oct (3), 1); set (ParamIDs::oct (14), -1); set (ParamIDs::mode (7), 1); set (ParamIDs::mode (10), 2);
+    set (ParamIDs::oct (3), 2); set (ParamIDs::oct (14), -1); set (ParamIDs::mode (7), 1); set (ParamIDs::mode (10), 2);
     set (ParamIDs::length, 14); set (ParamIDs::swing, 0.58f); set (ParamIDs::rndPitch, 1); set (ParamIDs::latch, 1);
 
     // MIDI: Taste C2 gedrueckt, Sequenz muss als Noten herauskommen

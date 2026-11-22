@@ -1,5 +1,11 @@
 Free 16-step sequencer for macOS (Apple Silicon), VST3, CLAP and Audio Unit (MIDI FX). By Dani Koenig.
 
+### New in v1.1.0
+- **Stops with the DAW**: when you stop playback in the DAW, the sequence stops too, also with LATCH on (it no longer keeps running)
+- **Two octaves**: each step now shifts -2 to +2 octaves. Click the OCT button to step through 0, +1, +2, -2, -1 (right-click goes back)
+- **Random** uses the wider range: the RANDOM button rolls up to +-2 octaves, and the OCT switch jumps one or two octaves
+- Manuals updated
+
 ### New in v1.0.1
 - **Manuals**: new PDF manuals in English and German, attached to this release (also linked on the download page)
 - Manual covers quick start, every control, recipes and install

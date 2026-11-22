@@ -110,7 +110,7 @@ GrinderEditor::GrinderEditor (GrinderProcessor& p)
     kVelRnd.setup (*this, a, ParamIDs::velRnd, "Vel Rnd", randomCol);
     kVelRnd.slider.setTooltip ("Random velocity variation per note, so it sounds less mechanical");
     setupPill (rndPButton, *this, "Pitch: sometimes plays the pitch of another step", randomCol);
-    setupPill (rndOButton, *this, "Octave: sometimes jumps an octave up or down", randomCol);
+    setupPill (rndOButton, *this, "Octave: sometimes jumps one or two octaves up or down", randomCol);
     setupPill (rndAButton, *this, "Accent: sometimes flips the accent of a step", randomCol);
     rndPAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (a, ParamIDs::rndPitch, rndPButton);
     rndOAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (a, ParamIDs::rndOct, rndOButton);

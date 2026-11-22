@@ -71,7 +71,7 @@ APVTS::ParameterLayout GrinderProcessor::createLayout()
         const auto n = " " + juce::String (i + 1);
         l.add (std::make_unique<juce::AudioParameterInt> (id (pitch (i)), "Pitch" + n, -24, 24, 0,
             juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return (v > 0 ? "+" : "") + juce::String (v); })));
-        l.add (std::make_unique<juce::AudioParameterInt> (id (oct (i)), "Octave" + n, -1, 1, 0,
+        l.add (std::make_unique<juce::AudioParameterInt> (id (oct (i)), "Octave" + n, -2, 2, 0,
             juce::AudioParameterIntAttributes().withStringFromValueFunction ([] (int v, int) { return (v > 0 ? "+" : "") + juce::String (v); })));
         l.add (std::make_unique<juce::AudioParameterBool> (id (slide (i)), "Slide" + n, false));
         l.add (std::make_unique<juce::AudioParameterBool> (id (acc (i)), "Accent" + n, false));
@@ -115,7 +115,11 @@ void GrinderProcessor::randomizeSteps()
     for (int i = 0; i < gr::kSteps; ++i)
     {
         setParam (apvts, pitch (i), (float) pool[r.nextInt ((int) (sizeof (pool) / sizeof (int)))]);
-        setParam (apvts, oct (i), r.nextFloat() < 0.15f ? (r.nextBool() ? 1.0f : -1.0f) : 0.0f);
+        {
+            const float f = r.nextFloat();   // meist 0, manchmal +-1, selten +-2
+            const float o = f < 0.10f ? 1.0f : (f < 0.16f ? 2.0f : 0.0f);
+            setParam (apvts, oct (i), r.nextBool() ? o : -o);
+        }
         setParam (apvts, slide (i), r.nextFloat() < 0.2f ? 1.0f : 0.0f);
         setParam (apvts, acc (i), r.nextFloat() < 0.25f ? 1.0f : 0.0f);
         setParam (apvts, mode (i), r.nextFloat() < 0.12f ? 1.0f : 0.0f);

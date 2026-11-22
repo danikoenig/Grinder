@@ -183,7 +183,7 @@ public:
         g.fillRoundedRectangle (cap, 3.0f);
 
         // Buttons
-        const juce::String octText = shown.oct == 0 ? "OCT" : (shown.oct > 0 ? "+1 OCT" : "-1 OCT");
+        const juce::String octText = shown.oct == 0 ? "OCT" : ((shown.oct > 0 ? "+" : "-") + juce::String (std::abs (shown.oct)) + " OCT");
         drawButton (g, rOct, octText, octCol, shown.oct != 0);
         drawButton (g, rSlide, "SLIDE", slideCol, shown.slide);
         drawButton (g, rAcc, "ACC", accCol, shown.acc);
@@ -202,7 +202,7 @@ public:
             pPitch->beginChangeGesture();
             setFromY (p.y);
         }
-        else if (rOct.contains (p))   { const int o = shown.oct == 0 ? 1 : (shown.oct > 0 ? -1 : 0); setPlain (pOct, (float) o); }
+        else if (rOct.contains (p))   { const int d = e.mods.isRightButtonDown() ? -1 : 1; setPlain (pOct, (float) (((shown.oct + 2 + d + 5) % 5) - 2)); }   // 0,+1,+2,-2,-1 (Rechtsklick rueckwaerts)
         else if (rSlide.contains (p)) setPlain (pSlide, shown.slide ? 0.0f : 1.0f);
         else if (rAcc.contains (p))   setPlain (pAcc, shown.acc ? 0.0f : 1.0f);
         else if (rMode.contains (p))  setPlain (pMode, (float) ((shown.mode + (e.mods.isRightButtonDown() ? 2 : 1)) % 3));
@@ -230,7 +230,7 @@ public:
     {
         const auto p = getMouseXYRelative().toFloat();
         if (rFaderHit().contains (p)) return "Pitch in semitones from the key you play. Drag, mouse wheel = 1 semitone, double-click = 0";
-        if (rOct.contains (p))   return "Octave shift for this step: off, +1, -1";
+        if (rOct.contains (p))   return "Octave shift for this step: click steps through 0, +1, +2, -2, -1 (right-click goes back)";
         if (rSlide.contains (p)) return "Slide: this note glides into the next one (overlapping notes, legato)";
         if (rAcc.contains (p))   return "Accent: plays with the accent velocity";
         if (rMode.contains (p))  return "ON plays, MUTE is a rest, SKIP leaves the step out of the sequence (right-click goes back)";
