@@ -1,5 +1,8 @@
 Free 16-step sequencer for macOS (Apple Silicon), VST3, CLAP and Audio Unit (MIDI FX). By Dani Koenig.
 
+### New in v1.1.1
+- **Frame**: the window now has the same 4 px orange frame as Gain, Dub Delay and Remember, so all plugins share one look
+
 ### New in v1.1.0
 - **Stops with the DAW**: when you stop playback in the DAW, the sequence stops too, also with LATCH on (it no longer keeps running)
 - **Two octaves**: each step now shifts -2 to +2 octaves. Click the OCT button to step through 0, +1, +2, -2, -1 (right-click goes back)

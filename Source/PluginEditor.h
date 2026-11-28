@@ -1,12 +1,15 @@
 #pragma once
 
 #include "PluginProcessor.h"
+#include "FrameOverlay.h"
 #include "Look.h"
 #include "Knob.h"
 #include "Widgets.h"
 
 class GrinderEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
+    FrameOverlay frameOverlay;
+
 public:
     explicit GrinderEditor (GrinderProcessor&);
     ~GrinderEditor() override;

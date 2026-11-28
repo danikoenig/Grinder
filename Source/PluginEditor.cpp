@@ -208,6 +208,7 @@ void GrinderEditor::paint (juce::Graphics& g)
 
 void GrinderEditor::resized()
 {
+    frameOverlay.attach (*this, 1200.0f);
     // Alles wird im Grundraster 1200 x 640 angeordnet und dann proportional skaliert
     scale = juce::jmax (0.3f, (float) getWidth() / (float) W);
     processor.uiScale.store (scale);
