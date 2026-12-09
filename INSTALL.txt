@@ -20,8 +20,7 @@ By hand: copy the files from the ZIP into these folders
   VST3         ->  /Library/Audio/Plug-Ins/VST3
   Audio Unit   ->  /Library/Audio/Plug-Ins/Components
   CLAP         ->  /Library/Audio/Plug-Ins/CLAP
-The first time, macOS may block unsigned plugins: System Settings > Privacy & Security > "Open Anyway".
-Then restart your DAW and rescan plugins.
+Restart your DAW and rescan plugins.
 
 TWO VERSIONS
 - "Grinder" is a MIDI effect: put it before an instrument (Bitwig, Logic, Reaper ...).
@@ -55,8 +54,7 @@ Von Hand: Dateien aus dem ZIP in diese Ordner kopieren
   VST3         ->  /Library/Audio/Plug-Ins/VST3
   Audio Unit   ->  /Library/Audio/Plug-Ins/Components
   CLAP         ->  /Library/Audio/Plug-Ins/CLAP
-Beim ersten Mal blockiert macOS evtl. unsignierte Plugins: Systemeinstellungen > Datenschutz & Sicherheit > "Dennoch öffnen".
-Danach die DAW neu starten und Plugins neu scannen.
+Die DAW neu starten und Plugins neu scannen.
 
 ZWEI VERSIONEN
 - "Grinder" ist ein MIDI-Effekt: vor einen Synth legen (Bitwig, Logic, Reaper ...).
