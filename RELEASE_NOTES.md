@@ -16,7 +16,7 @@ Free 16-step sequencer for macOS (Apple Silicon), VST3, CLAP and Audio Unit (MID
 - **Manuals**: new PDF manuals in English and German, attached to this release (also linked on the download page)
 - Manual covers quick start, every control, recipes and install
 
-**Download `Grinder-Installer.pkg`** and double-click it. macOS blocks it the first time: open System Settings > Privacy & Security and click "Open Anyway". Full guide: see INSTALL.txt in the ZIP or in the repository.
+**Download `Grinder-Installer.pkg`** and double-click it. Full guide: see INSTALL.txt in the ZIP or in the repository.
 
 ### New in v1.0.0
 - The step sequencer of The One as its own plugin: every key you play is the root of a 16-step sequence

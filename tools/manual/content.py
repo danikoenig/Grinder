@@ -75,7 +75,6 @@ CONTENT = {
    "With MIDI CH you choose which MIDI channel the sequence plays on, so several synths can listen to one Grinder.",
  ],
  "install": ("Download <b>Grinder-Installer.pkg</b> from github.com/danikoenig/Grinder/releases and double-click it. "
-             "macOS blocks it the first time: System Settings &gt; Privacy &amp; Security &gt; <i>Open Anyway</i>. "
              "The installer puts Grinder and Grinder Instrument into the VST3, Components and CLAP folders. "
              "Restart the DAW and rescan the plugins. To remove everything, use Grinder-Uninstaller.pkg. "
              "Requirements: Apple Silicon Mac (M1 or newer), macOS 11 or newer."),
@@ -154,7 +153,6 @@ CONTENT = {
    "Mit MIDI CH wählst du den MIDI-Kanal der Sequenz, so können mehrere Synths auf einen Grinder hören.",
  ],
  "install": ("Lade <b>Grinder-Installer.pkg</b> von github.com/danikoenig/Grinder/releases und doppelklicke es. "
-             "macOS blockiert es beim ersten Mal: Systemeinstellungen &gt; Datenschutz &amp; Sicherheit &gt; <i>Dennoch öffnen</i>. "
              "Der Installer legt Grinder und Grinder Instrument in die Ordner VST3, Components und CLAP. "
              "DAW neu starten und Plugins neu scannen. Entfernen: Grinder-Uninstaller.pkg. "
              "Voraussetzungen: Mac mit Apple Silicon (M1 oder neuer), macOS 11 oder neuer."),
