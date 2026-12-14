@@ -127,6 +127,10 @@ GrinderEditor::GrinderEditor (GrinderProcessor& p)
     kVel.slider.setTooltip ("Velocity of normal steps");
     kAcc.setup (*this, a, ParamIDs::accVel, "Accent", outCol);
     kAcc.slider.setTooltip ("Velocity of steps with ACC");
+    setupCombo (accCcBox, *this, juce::StringArray { "OFF", "CC 1", "CC 2", "CC 11", "CC 16", "CC 71", "CC 74" }, outCol,
+                "ACC CC: accent steps also send this controller (127 on accent, 0 otherwise). Map it to the filter "
+                "in your synth for a 303-style accent. CC 74 = cutoff on most synths");
+    accCcAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (a, ParamIDs::accCC, accCcBox);
 
     // CALL & RESPONSE
     barsSwitch = std::make_unique<ChoiceSwitch> (*a.getParameter (ParamIDs::crBars), juce::StringArray { "1", "2", "4", "8" }, crCol);
@@ -145,12 +149,10 @@ GrinderEditor::GrinderEditor (GrinderProcessor& p)
     setupPill (liveButton, *this, "Live: Grinder plays call and response in turns, switching on the bar. "
                                   "The response goes out on the RESP channel, so a second synth can answer", crCol);
     liveAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (a, ParamIDs::crLive, liveButton);
-    {
-        juce::StringArray rc { "SAME" };
-        for (int i = 1; i <= 16; ++i) rc.add ("CH " + juce::String (i));
-        setupCombo (respBox, *this, rc, crCol, "MIDI channel of the response (LIVE and the RESPONSE file). SAME = same channel as the call");
-        respAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (a, ParamIDs::crCh, respBox);
-    }
+    setupPill (linkButton, *this, "LINK: put this Grinder on the track of a second synth and switch LINK on. "
+                                  "It plays only the response of the other Grinder, which then plays only the call. "
+                                  "Sequence, mode and tension are set in the other Grinder", crCol);
+    linkAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (a, ParamIDs::crLink, linkButton);
     preview.setTooltip ("Call (orange) and response (lavender) as they come out of the MIDI files");
     addAndMakeVisible (preview);
     seqTile.setTooltip ("Drag the sequence as a MIDI file (BARS long) onto a track, e.g. to let a second synth play the same");
@@ -216,11 +218,10 @@ void GrinderEditor::paint (juce::Graphics& g)
     drawCard (g, cardCR, "CALL & RESPONSE", crCol);
     smallLabel (g, "BARS", barsLabel);
     smallLabel (g, "MODE", modeLabel);
-    smallLabel (g, "RESP", respLabel);
-    g.setColour (textDim);
-    g.setFont (juce::FontOptions (9.5f));
-    g.drawText (juce::String ("based on ") + noteName (processor.exportRoot()),
-                cardCR.getX() + 160, cardCR.getY() + 8, 120, 20, juce::Justification::centredLeft);
+    smallLabel (g, "ACC CC", accCcLabel);
+    g.setColour (followerView ? crCol : textDim);
+    g.setFont (juce::FontOptions (9.5f, followerView ? juce::Font::bold : juce::Font::plain));
+    g.drawText (linkText, linkStatus, juce::Justification::centredLeft);
 
     smallLabel (g, "RATE", rateLabel);
     smallLabel (g, "ORDER", orderLabel);
@@ -310,7 +311,10 @@ void GrinderEditor::resized()
     {
         outBox.setBounds (juce::Rectangle<int> (cardOutput.getRight() - 12 - 78, cardOutput.getY() + 6, 78, 24));
         auto c = cardOutput.reduced (12, 0).withTrimmedTop (30);
-        Knob::layoutRow (c.withTrimmedBottom (6), { &kVel, &kAcc });
+        auto ccRow = c.removeFromBottom (32).withTrimmedBottom (8);
+        accCcLabel = ccRow.removeFromLeft (60);
+        accCcBox.setBounds (ccRow.removeFromRight (78));
+        Knob::layoutRow (c, { &kVel, &kAcc });
     }
     // CALL & RESPONSE
     {
@@ -336,9 +340,9 @@ void GrinderEditor::resized()
         newButton.setBounds (nb.withTrimmedTop (14).removeFromTop (28));
         auto lv = col (62);
         liveButton.setBounds (lv.withTrimmedTop (14).removeFromTop (28));
-        auto rc = col (78);
-        respLabel = rc.removeFromTop (14).withTrimmedTop (2);
-        respBox.setBounds (rc.removeFromTop (28).reduced (0, 1));
+        auto lk = col (66);
+        linkButton.setBounds (lk.withTrimmedTop (14).removeFromTop (28));
+        linkStatus = juce::Rectangle<int> (cardCR.getX() + 160, cardCR.getY() + 8, preview.getX() - cardCR.getX() - 170, 20);
     }
     // STEPS
     {
@@ -366,9 +370,83 @@ void GrinderEditor::timerCallback()
     }
     shownStage = stage;
     preview.refresh();
+    updateLinkView();
     if (processor.exportRoot() != shownExportRoot)
     {
         shownExportRoot = processor.exportRoot();
         repaintArea (cardCR);
     }
+}
+
+//==============================================================================
+// LINK-Anzeige: Statuszeile in CALL & RESPONSE; im verbundenen Grinder ist alles ausser LINK und OUTPUT abgedunkelt
+void GrinderEditor::updateLinkView()
+{
+    const bool linkOn = processor.apvts.getRawParameterValue (ParamIDs::crLink)->load() > 0.5f;
+    const int leader = processor.linkedLeader();
+    const juce::String me = "GRINDER " + juce::String (processor.linkNumber());
+    const auto dot = juce::String::fromUTF8 ("  \xc2\xb7  ");
+    juce::String t;
+    if (linkOn)
+        t = leader > 0 ? me + dot + "LINKED: plays the response of GRINDER " + juce::String (leader)
+                           + (processor.leaderChoices() > 1 ? "  (click to switch)" : "")
+                       : me + dot + "LINK: no other Grinder found";
+    else
+        t = me + (processor.hasLinkedFollower() ? dot + "answered by a linked Grinder" : juce::String())
+            + dot + "based on " + noteName (processor.exportRoot());
+
+    if (t != linkText || linkOn != followerView)
+    {
+        linkText = t;
+        if (linkOn != followerView)
+        {
+            followerView = linkOn;
+            // im verbundenen Grinder kommen Sequenz und C&R-Einstellungen vom anderen Grinder
+            juce::Component* off[] { barsSwitch.get(), modeSwitch.get(), &kTension.slider, &newButton, &liveButton,
+                                     &preview, &seqTile, &callTile, &respTile };
+            for (auto* c : off) if (c != nullptr) c->setEnabled (! linkOn);
+            for (auto& col : cols) if (col) col->setEnabled (! linkOn);
+            for (auto* c : getChildren())
+                if (c->getBounds().intersects (cardPlay) || c->getBounds().intersects (cardTiming) || c->getBounds().intersects (cardRandom))
+                    c->setEnabled (! linkOn);
+            repaint();
+        }
+        else
+            repaint (linkStatus);
+    }
+}
+
+void GrinderEditor::paintOverChildren (juce::Graphics& g)
+{
+    if (! followerView)
+        return;
+    using namespace GrColours;
+    // Schleier ueber allem, was im verbundenen Grinder nicht gilt
+    g.setColour (bgBottom.withAlpha (0.72f));
+    for (auto r : { cardPlay, cardTiming, cardRandom, cardSteps })
+        g.fillRoundedRectangle (r.toFloat(), 10.0f);
+    auto crLeft = cardCR.withTrimmedTop (30).withRight (linkButton.getX() - 6).toFloat();
+    g.fillRoundedRectangle (crLeft, 8.0f);
+    g.fillRoundedRectangle (cardCR.withLeft (preview.getX() - 4).withTrimmedTop (4).withTrimmedBottom (4).toFloat(), 8.0f);
+
+    auto box = cardSteps.withSizeKeepingCentre (560, 96).toFloat();
+    g.setColour (bgTop.withAlpha (0.95f));
+    g.fillRoundedRectangle (box, 12.0f);
+    g.setColour (slideCol);
+    g.drawRoundedRectangle (box, 12.0f, 1.5f);
+    g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
+    g.drawText ("LINKED", box.removeFromTop (46.0f).withTrimmedTop (12.0f), juce::Justification::centred);
+    g.setColour (textDim);
+    g.setFont (juce::FontOptions (12.5f));
+    const int leader = processor.linkedLeader();
+    g.drawText (leader > 0 ? "This Grinder plays the response of GRINDER " + juce::String (leader) + ". Write the sequence there."
+                           : "Waiting for another Grinder (with LINK off) in this project.",
+                box.removeFromTop (22.0f), juce::Justification::centred);
+}
+
+void GrinderEditor::mouseDown (const juce::MouseEvent& e)
+{
+    // Klick auf die Statuszeile: naechstes Grinder als Quelle (wenn es mehrere gibt)
+    if (followerView && linkStatus.contains (e.getPosition()) && processor.leaderChoices() > 1)
+        processor.nextLeader();
 }

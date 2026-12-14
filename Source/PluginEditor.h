@@ -54,14 +54,23 @@ private:
     Knob kTension;
     juce::TextButton newButton { "NEW" };
     juce::ToggleButton liveButton { "LIVE" };
-    juce::ComboBox respBox;
+    juce::ToggleButton linkButton { "LINK" };
+    juce::ComboBox accCcBox;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> accCcAtt;
+    juce::Rectangle<int> linkStatus, accCcLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> linkAtt;
+    juce::String linkText;
+    bool followerView = false;
+    void updateLinkView();
+    void paintOverChildren (juce::Graphics&) override;
+    void mouseDown (const juce::MouseEvent&) override;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> liveAtt;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> respAtt;
+
     PhrasePreview preview { processor };
     DragTile seqTile  { processor, GrinderProcessor::exportSeq, "SEQ", GrColours::octCol };
     DragTile callTile { processor, GrinderProcessor::exportCall, "CALL", GrColours::pitchCol };
     DragTile respTile { processor, GrinderProcessor::exportResponse, "RESPONSE", GrColours::slideCol };
-    juce::Rectangle<int> cardCR, barsLabel, modeLabel, respLabel;
+    juce::Rectangle<int> cardCR, barsLabel, modeLabel;
 
     juce::Rectangle<int> cardPlay, cardTiming, cardRandom, cardOutput, cardSteps;
     juce::Rectangle<int> rootBox, nowBox, rateLabel, orderLabel;

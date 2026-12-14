@@ -44,7 +44,7 @@ struct Settings
     bool rndPitch = false, rndOct = false, rndAcc = false;
     float velRnd = 0.0f;
     float swing = 0.5f;       // 0.5 = gerade, 0.667 = triolisch
-    int vel = 90, accVel = 127;
+    int vel = 70, accVel = 127;
     Step steps[kSteps];
 };
 
@@ -56,7 +56,17 @@ struct Clock
 };
 
 struct NoteIn  { int offset; bool on; int note; };
-struct NoteOut { int offset; bool on; int note; int vel; };
+struct NoteOut { int offset; bool on; int note; int vel; bool acc = false; };
+
+// Zaehlerstand des Sequencers (fuer LINK: das zweite Grinder uebernimmt ihn vom ersten)
+struct SyncState
+{
+    bool running = false, pendingFirst = true, haveEnd = false, wasHost = false;
+    int root = 60, stageIdx = 0, dir = 1, lastRate = -1;
+    float lastSwing = -1.0f;
+    std::int64_t k = 0;
+    double anchor = 0.0, expectedEnd = 0.0, freeBeat = 0.0;
+};
 
 class Core
 {
@@ -150,6 +160,26 @@ public:
     bool isRunning() const { return running; }
     int lastRoot() const { return root; }               // letzte gespielte Taste (auch wenn die Sequenz steht)
     double nextFreeBeat() const { return freeBeat; }    // Beat-Position ohne laufende DAW
+
+    // LIVE/LINK: Zaehlerstand lesen und uebernehmen
+    SyncState getSync() const
+    {
+        SyncState s;
+        s.running = running; s.pendingFirst = pendingFirst; s.haveEnd = haveEnd; s.wasHost = wasHost;
+        s.root = root; s.stageIdx = stageIdx; s.dir = dir; s.lastRate = lastRate; s.lastSwing = lastSwing;
+        s.k = k; s.anchor = anchor; s.expectedEnd = expectedEnd; s.freeBeat = freeBeat;
+        return s;
+    }
+    // Uebernimmt den Stand; eine klingende Note wird beendet, wenn die Sequenz dort nicht mehr laeuft
+    void setSync (const SyncState& s, std::vector<NoteOut>& out)
+    {
+        o = &out;
+        if (running && ! s.running) stopRun (0);
+        if (! s.running) prevSlide = false;
+        running = s.running; pendingFirst = s.pendingFirst; haveEnd = s.haveEnd; wasHost = s.wasHost;
+        root = s.root; stageIdx = s.stageIdx; dir = s.dir; lastRate = s.lastRate; lastSwing = s.lastSwing;
+        k = s.k; anchor = s.anchor; expectedEnd = s.expectedEnd; freeBeat = s.freeBeat;
+    }
 
 private:
     const Settings* cfg = nullptr;
@@ -287,7 +317,7 @@ private:
             if (note != sounding)
             {
                 const int old = sounding;
-                o->push_back ({ pos, true, note, vel });
+                o->push_back ({ pos, true, note, vel, acc });
                 o->push_back ({ pos, false, old, 0 });
                 sounding = note;
             }
@@ -295,7 +325,7 @@ private:
         else
         {
             noteOffNow (pos);
-            o->push_back ({ pos, true, note, vel });
+            o->push_back ({ pos, true, note, vel, acc });
             sounding = note;
         }
         prevSlide = S.slide;

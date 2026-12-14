@@ -6,6 +6,7 @@
 #include <vector>
 #include "SeqCore.h"
 #include "Phrase.h"
+#include "LinkHub.h"
 
 namespace ParamIDs
 {
@@ -32,7 +33,9 @@ namespace ParamIDs
     inline const juce::String crMode    { "crmode" };
     inline const juce::String crTension { "crtension" };
     inline const juce::String crLive    { "crlive" };
-    inline const juce::String crCh      { "crch" };
+    inline const juce::String crCh      { "crch" };   // nicht mehr in der Oberflaeche (Antwort = gleicher Kanal)
+    inline const juce::String crLink    { "crlink" };
+    inline const juce::String accCC     { "acccc" };
 
     inline juce::String pitch (int i) { return "p"  + juce::String (i + 1); }
     inline juce::String oct   (int i) { return "o"  + juce::String (i + 1); }
@@ -48,7 +51,7 @@ class GrinderProcessor : public juce::AudioProcessor
 {
 public:
     GrinderProcessor();
-    ~GrinderProcessor() override = default;
+    ~GrinderProcessor() override;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -102,6 +105,13 @@ public:
     std::atomic<int> crSeed { 1 };
     std::atomic<int> livePhase { 0 };                    // 0 = Call spielt, 1 = Response spielt (nur mit LIVE)
 
+    // LINK
+    int linkNumber() const        { return linkId; }      // GRINDER 1, 2, ...
+    int linkedLeader() const      { return shownLeader.load(); }
+    bool hasLinkedFollower() const { return followerConnected.load(); }
+    int leaderChoices() const     { return linkHub->leaderCount (linkId); }
+    void nextLeader()             { wantLeader.store (linkHub->nextLeader (linkId, shownLeader.load())); }
+
     std::atomic<float> uiScale { 1.0f };             // Fenstergroesse (im Projekt gespeichert)
 
     // Anzeige (vom GUI gelesen)
@@ -119,6 +129,16 @@ private:
     gr::Settings respSettings;
     void runCore (const gr::Settings& s, const gr::Clock& clk, int from, int num, int channel);
     int curChannel = 1;
+    juce::SharedResourcePointer<gr::LinkHub> linkHub;
+    int linkId = -1;
+    gr::LinkData linkData;
+    std::atomic<int> wantLeader { 0 }, shownLeader { 0 }, linkedBars { 1 };
+    std::atomic<bool> followerConnected { false };
+    int accCcNumber = 0;
+    void flushOffs (juce::MidiBuffer& out, int ch);
+    static gr::Settings muted (const gr::Settings& s);
+    void runAlternating (const gr::Settings& callS, const gr::Settings& respS, int callCh, int respCh,
+                         double cycle, const gr::Clock& clk, double beat0, double spb, int n);
     juce::MidiBuffer* pendingOut = nullptr;
     int pendingStarts = 0;
     std::vector<gr::NoteIn> subIn;
@@ -134,7 +154,7 @@ private:
     struct Raw
     {
         std::atomic<float> *on, *latch, *quant, *thru, *rate, *len, *gate, *order, *rnd, *rndP, *rndO, *rndA, *velRnd, *swing, *vel, *acc, *outCh, *tempo;
-        std::atomic<float> *crBars, *crMode, *crTension, *crLive, *crCh;
+        std::atomic<float> *crBars, *crMode, *crTension, *crLive, *crCh, *crLink, *accCC;
         std::array<std::atomic<float>*, gr::kSteps> pitch, oct, slide, accent, mode;
     } raw {};
 

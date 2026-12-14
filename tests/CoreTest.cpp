@@ -57,7 +57,7 @@ static void testQuantTiming()
     // 120 bpm, 1/16 = 5512.5 Samples, Raster ab Beat 0: erster Step bei Beat 0.25
     for (size_t i = 0; i < on.size() && i < 7; ++i)
         CHECK (near ((double) on[i].t, 5512.5 * (double) (i + 1)), "on[%zu]=%lld", i, on[i].t);
-    CHECK (on[0].note == 60 && on[0].vel == 90, "note %d vel %d", on[0].note, on[0].vel);
+    CHECK (on[0].note == 60 && on[0].vel == 70, "note %d vel %d", on[0].note, on[0].vel);
     auto off = m.offs();
     CHECK (! off.empty() && near ((double) off[0].t, 5512.5 + 2756.25), "off0=%lld", off.empty() ? -1 : off[0].t);
 }

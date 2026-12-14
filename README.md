@@ -22,7 +22,9 @@ Hold the key, or switch LATCH on to let it run (it stops when the DAW stops). Ev
 - **Random**: a chance (and Pitch / Oct / Acc switches) that lets steps borrow another step's pitch, jump one or two octaves or flip the accent while they play, plus random velocity
 - **Velocity** and **Accent velocity**, MIDI out channel 1 to 16
 - **MIDI drag-out**: drag SEQ onto a track and the sequence becomes a MIDI file (1, 2, 4 or 8 bars), e.g. to let a second synth play the same
-- **Call & Response**: Grinder reads your sequence and writes an answer in the same scale. MIRROR (upside down), REVERSE, ANSWER (a fifth away, resolving to the root) or VARY, with a TENSION knob and NEW for another variant. Drag CALL (call, then rest) onto synth 1 and RESPONSE (rest, then answer) onto synth 2: they take turns. LIVE plays both in turns, the response on its own MIDI channel
+- **Call & Response**: Grinder reads your sequence and writes an answer in the same scale. MIRROR (upside down), REVERSE, ANSWER (a fifth away, resolving to the root) or VARY, with a TENSION knob and NEW for another variant. Drag CALL (call, then rest) onto synth 1 and RESPONSE (rest, then answer) onto synth 2: they take turns. LIVE plays both in turns from one Grinder
+- **LINK**: a second Grinder on the track of synth 2 with LINK on plays only the response, the first one only the call. No MIDI routing, works in any DAW
+- **ACC CC**: accent steps can also send a controller (e.g. CC 74 for a 303-style filter accent). Default velocity is 70, accent 127
 - **Thru**: also send the keys you play. SEQ ON off makes the plugin transparent
 - **RANDOM** rolls a new pattern, **INIT** resets everything, **STOP** silences the sequence (also with LATCH on)
 - Runs on the DAW tempo and position (loops and jumps stay in time). Without a running DAW it uses the Tempo knob

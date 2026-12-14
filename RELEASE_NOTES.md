@@ -1,5 +1,11 @@
 Free 16-step sequencer for macOS (Apple Silicon), VST3, CLAP and Audio Unit (MIDI FX). By Dani Koenig.
 
+### New in v1.3.0
+- **LINK**: put a second Grinder on the track of synth 2 and switch LINK on. It plays only the response, the first Grinder then plays only the call. No MIDI routing, works in any DAW. Sequence, mode and tension come from the first Grinder; velocity, accent and channel stay per Grinder. Both stay in sync on the bar
+- The RESP channel menu is gone: LIVE now plays call and response on the same channel (one synth), LINK is the way to two synths
+- **Stronger accent**: default velocity is now 70 (accent 127), so ACC steps clearly stand out
+- **ACC CC**: accent steps can also send a controller (127 on accent, 0 otherwise), e.g. CC 74 for a 303-style filter accent on synths that ignore velocity. Also in the exported MIDI files
+
 ### New in v1.2.0
 - **MIDI drag-out**: drag the SEQ field onto a track or into the arrangement and the sequence becomes a MIDI file (1, 2, 4 or 8 bars), e.g. to let a second synth play the same
 - **Call & Response**: Grinder reads your sequence (the call) and writes an answer (the response) in the same scale

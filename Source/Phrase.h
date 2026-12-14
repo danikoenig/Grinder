@@ -228,7 +228,7 @@ inline Settings makeResponse (const Settings& call, int mode, float tension, std
 }
 
 // ---- Rendern (fuer MIDI-Files) -------------------------------------------------
-struct PNote { double start, len; int note, vel; };
+struct PNote { double start, len; int note, vel; bool acc = false; };
 
 // Spielt die Sequenz (wie live, aber ohne die RND-Schalter) ab Beat 0 ueber totalBeats durch.
 // Ergebnis: Noten mit Beginn und Laenge in Beats, verschoben um offsetBeats.
@@ -303,7 +303,7 @@ inline void render (const Settings& s, int root, double totalBeats, double offse
             p.len = (t + 0.02) - (p.start - offsetBeats);   // Legato: leichte Ueberlappung
         }
         const double len = st.slide ? pulse (k + 1) - t + 0.02 : gate;
-        out.push_back ({ offsetBeats + t, len, note, vel });
+        out.push_back ({ offsetBeats + t, len, note, vel, st.accent });
         prev = (int) out.size() - 1;
         prevSlide = st.slide;
     }
