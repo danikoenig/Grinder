@@ -189,7 +189,7 @@ int ReelAccess::run (int argc, char** argv)
 
     std::unique_ptr<juce::AudioProcessorEditor> edp (p.createEditor());
     auto& ed = *dynamic_cast<GrinderEditor*> (edp.get());
-    ed.setBounds (0, 0, 1200, 640);
+    ed.setBounds (0, 0, 1200, 750);
     ed.resized();
     tick (ed);
 

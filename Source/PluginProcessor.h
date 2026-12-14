@@ -5,6 +5,7 @@
 #include <atomic>
 #include <vector>
 #include "SeqCore.h"
+#include "Phrase.h"
 
 namespace ParamIDs
 {
@@ -26,6 +27,12 @@ namespace ParamIDs
     inline const juce::String accVel  { "accvel" };
     inline const juce::String outCh   { "outch" };
     inline const juce::String tempo   { "tempo" };
+    // Call & Response
+    inline const juce::String crBars    { "crbars" };
+    inline const juce::String crMode    { "crmode" };
+    inline const juce::String crTension { "crtension" };
+    inline const juce::String crLive    { "crlive" };
+    inline const juce::String crCh      { "crch" };
 
     inline juce::String pitch (int i) { return "p"  + juce::String (i + 1); }
     inline juce::String oct   (int i) { return "o"  + juce::String (i + 1); }
@@ -81,6 +88,20 @@ public:
     void initAll();                                  // INIT: alle Regler und Steps auf Grundstellung
     void randomizeSteps();                           // RANDOM: neue Pitches, Slides, Accents
 
+    // Call & Response / MIDI-Export
+    enum ExportKind { exportSeq = 0, exportCall = 1, exportResponse = 2 };
+    void newVariation()      { crSeed.fetch_add (1); }   // NEW: andere Antwort wuerfeln
+    gr::Settings currentSettings() const;                // Sequenz wie eingestellt
+    gr::Settings responseSettings() const;               // Antwort darauf
+    int callBars() const;                                // 1, 2, 4 oder 8 Takte
+    int exportRoot() const   { return lastRoot.load(); }
+    int beatsPerBar() const  { return juce::jmax (1, barBeats.load()); }
+    // Noten fuer die Vorschau / das MIDI-File (Beats ab Takt 1)
+    void renderNotes (ExportKind kind, std::vector<gr::PNote>& out, double& totalBeats) const;
+    juce::File writeMidiFile (ExportKind kind) const;    // schreibt eine .mid-Datei (temporaer) und gibt sie zurueck
+    std::atomic<int> crSeed { 1 };
+    std::atomic<int> livePhase { 0 };                    // 0 = Call spielt, 1 = Response spielt (nur mit LIVE)
+
     std::atomic<float> uiScale { 1.0f };             // Fenstergroesse (im Projekt gespeichert)
 
     // Anzeige (vom GUI gelesen)
@@ -92,6 +113,15 @@ public:
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
     void readSettings();
+    void readInto (gr::Settings& s) const;
+    std::atomic<int> lastRoot { 60 }, barBeats { 4 };
+    std::atomic<double> lastBpm { 120.0 };
+    gr::Settings respSettings;
+    void runCore (const gr::Settings& s, const gr::Clock& clk, int from, int num, int channel);
+    int curChannel = 1;
+    juce::MidiBuffer* pendingOut = nullptr;
+    int pendingStarts = 0;
+    std::vector<gr::NoteIn> subIn;
 
     gr::Core core;
     gr::Settings settings;
@@ -104,6 +134,7 @@ private:
     struct Raw
     {
         std::atomic<float> *on, *latch, *quant, *thru, *rate, *len, *gate, *order, *rnd, *rndP, *rndO, *rndA, *velRnd, *swing, *vel, *acc, *outCh, *tempo;
+        std::atomic<float> *crBars, *crMode, *crTension, *crLive, *crCh;
         std::array<std::atomic<float>*, gr::kSteps> pitch, oct, slide, accent, mode;
     } raw {};
 

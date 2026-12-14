@@ -54,6 +54,17 @@ CONTENT = {
     ("VELOCITY", "Velocity of normal steps (1 to 127, default 90)."),
     ("ACCENT", "Velocity of steps with ACC (default 127)."),
   ]),
+  ("#b388ff", "CALL & RESPONSE", [
+    ("Idea", "Grinder reads your sequence (the call) and writes an answer (the response). Call and response take turns, each on its own synth. All new notes stay in the scale of your sequence."),
+    ("BARS", "How long the call plays before the response answers: 1, 2, 4 or 8 bars. Also the length of the SEQ file."),
+    ("MODE", "MIRROR = melody upside down. REVERSE = backwards. ANSWER = same rhythm a fifth away, the last note resolves to the root (or ends open on the fifth if the call already ends on the root). VARY = first half stays, second half is varied."),
+    ("TENSION", "Low = close to the call. High = more changed notes, some rests and tension notes."),
+    ("NEW", "Rolls a different response with the same mode and tension."),
+    ("LIVE", "Grinder plays call and response in turns, switching exactly on the bar. The response goes out on the RESP channel."),
+    ("RESP", "MIDI channel of the response (LIVE and RESPONSE file). SAME = same channel as the call."),
+    ("SEQ / CALL / RESPONSE", "Drag a field onto a track or into the arrangement: it becomes a MIDI file. SEQ = the sequence. CALL = sequence, then a rest. RESPONSE = rest, then the answer. Put CALL on synth 1 and RESPONSE on synth 2 at the same bar: they take turns."),
+    ("Root", "The files use the last key you played (shown as \"based on\"). The RND switches only act live, the files contain the written pattern."),
+  ]),
   ("#ff7a2f", "STEPS", [
     ("Bar", "Pitch of the step in semitones from the key you play, -24 to +24. Drag the bar."),
     ("OCT", "Shifts the step by up to two octaves (-2 to +2). Click steps through 0, +1, +2, -2, -1, right-click goes back."),
@@ -67,6 +78,7 @@ CONTENT = {
    ("Evolving line", "Turn LATCH on, Chance 30 %, switch PITCH and ACC on. The pattern changes slowly while it plays."),
    ("Short loop", "Length 5 or 7 against a 4/4 beat: the phrase shifts against the drums."),
    ("Swing it", "Swing 60 % to 67 % and Gate 40 % for a loose, bouncy groove."),
+   ("Call and response", "Write a call, MODE ANSWER, Tension 30 %, BARS 2. Drag CALL onto synth 1 and RESPONSE onto synth 2 at the same bar, loop both. NEW until you like the answer."),
  ],
  "tips": [
    "Every key you play is the root: change the key and the whole sequence moves with it.",
@@ -132,6 +144,17 @@ CONTENT = {
     ("VELOCITY", "Velocity normaler Steps (1 bis 127, Grundstellung 90)."),
     ("ACCENT", "Velocity von Steps mit ACC (Grundstellung 127)."),
   ]),
+  ("#b388ff", "CALL & RESPONSE", [
+    ("Idee", "Grinder liest deine Sequenz (den Call) und schreibt eine Antwort (die Response). Call und Response wechseln sich ab, jede auf einem eigenen Synth. Alle neuen Töne bleiben in der Tonleiter deiner Sequenz."),
+    ("BARS", "Wie lange der Call spielt, bevor die Antwort kommt: 1, 2, 4 oder 8 Takte. Auch die Länge des SEQ-Files."),
+    ("MODE", "MIRROR = Melodie auf den Kopf gestellt. REVERSE = rückwärts. ANSWER = gleicher Rhythmus, eine Quinte versetzt, der letzte Ton löst auf den Grundton auf (oder endet offen auf der Quinte, wenn der Call schon auf dem Grundton endet). VARY = erste Hälfte bleibt, zweite Hälfte wird variiert."),
+    ("TENSION", "Wenig = nahe am Call. Viel = mehr veränderte Töne, einige Pausen und Spannungstöne."),
+    ("NEW", "Würfelt eine andere Antwort mit gleichem Modus und gleicher Tension."),
+    ("LIVE", "Grinder spielt Call und Response abwechselnd, der Wechsel kommt genau auf dem Takt. Die Antwort geht auf dem RESP-Kanal raus."),
+    ("RESP", "MIDI-Kanal der Antwort (LIVE und RESPONSE-File). SAME = gleicher Kanal wie der Call."),
+    ("SEQ / CALL / RESPONSE", "Feld auf eine Spur oder ins Arrangement ziehen: Es wird ein MIDI-File. SEQ = die Sequenz. CALL = Sequenz, dann Pause. RESPONSE = Pause, dann die Antwort. CALL auf Synth 1 und RESPONSE auf Synth 2 an denselben Takt legen: Sie wechseln sich ab."),
+    ("Grundton", "Die Files verwenden die zuletzt gespielte Taste (angezeigt als \"based on\"). Die RND-Schalter wirken nur live, die Files enthalten das geschriebene Pattern."),
+  ]),
   ("#ff7a2f", "STEPS", [
     ("Balken", "Tonhöhe des Steps in Halbtönen ab der gespielten Taste, -24 bis +24. Balken ziehen."),
     ("OCT", "Verschiebt den Step um bis zu zwei Oktaven (-2 bis +2). Klick schaltet 0, +1, +2, -2, -1 durch, Rechtsklick geht zurück."),
@@ -145,6 +168,7 @@ CONTENT = {
    ("Sich entwickelnde Linie", "LATCH an, Chance 30 %, PITCH und ACC einschalten. Das Pattern verändert sich langsam, während es läuft."),
    ("Kurzer Loop", "Length 5 oder 7 gegen einen 4/4-Beat: Die Phrase verschiebt sich gegen die Drums."),
    ("Mit Swing", "Swing 60 % bis 67 % und Gate 40 % für einen lockeren, federnden Groove."),
+   ("Call and Response", "Call schreiben, MODE ANSWER, Tension 30 %, BARS 2. CALL auf Synth 1 und RESPONSE auf Synth 2 an denselben Takt ziehen, beide loopen. NEW drücken, bis dir die Antwort gefällt."),
  ],
  "tips": [
    "Jede gespielte Taste ist der Grundton: Wechselst du die Taste, wandert die ganze Sequenz mit.",

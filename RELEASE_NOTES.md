@@ -1,5 +1,14 @@
 Free 16-step sequencer for macOS (Apple Silicon), VST3, CLAP and Audio Unit (MIDI FX). By Dani Koenig.
 
+### New in v1.2.0
+- **MIDI drag-out**: drag the SEQ field onto a track or into the arrangement and the sequence becomes a MIDI file (1, 2, 4 or 8 bars), e.g. to let a second synth play the same
+- **Call & Response**: Grinder reads your sequence (the call) and writes an answer (the response) in the same scale
+  - MIRROR (melody upside down), REVERSE (backwards), ANSWER (same rhythm a fifth away, resolving to the root) or VARY (second half varied)
+  - TENSION: low = close to the call, high = more changes and tension notes. NEW rolls another variant
+  - Drag CALL (call, then a rest) onto synth 1 and RESPONSE (a rest, then the answer) onto synth 2 at the same bar: they take turns
+  - LIVE: Grinder plays call and response in turns, switching on the bar; the response goes out on its own MIDI channel (RESP)
+- Window is a bit taller (1200 x 750) for the new CALL & RESPONSE row
+
 ### New in v1.1.2
 - Manuals (EN and DE) updated: new screenshot with the orange frame
 

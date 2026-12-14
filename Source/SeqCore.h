@@ -148,6 +148,8 @@ public:
     int rootNote() const { return shownRoot; }
     int soundingNote() const { return sounding; }
     bool isRunning() const { return running; }
+    int lastRoot() const { return root; }               // letzte gespielte Taste (auch wenn die Sequenz steht)
+    double nextFreeBeat() const { return freeBeat; }    // Beat-Position ohne laufende DAW
 
 private:
     const Settings* cfg = nullptr;

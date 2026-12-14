@@ -78,7 +78,7 @@ int main (int argc, char** argv)
     for (int b = 0; b < 30; ++b) { p.processBlock (buf, midi); midi.clear(); }
     {
         GrinderEditor ed (p);
-        ed.setBounds (0, 0, 1200, 640);
+        ed.setBounds (0, 0, 1200, 750);
         ed.timerCallback();
         auto img = ed.createComponentSnapshot (ed.getLocalBounds(), true, 1.0f);
         File f (outPng);

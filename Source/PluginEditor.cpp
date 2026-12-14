@@ -6,7 +6,8 @@ using namespace GrColours;
 namespace
 {
     constexpr int W = 1200;
-    constexpr int H = 640;
+    constexpr int H = 750;
+    constexpr int crH = 100;   // Karte CALL & RESPONSE
     constexpr int margin = 14;
     constexpr int headerH = 50;
     constexpr int topH = 150;
@@ -16,6 +17,7 @@ namespace
     const juce::Colour timingCol = octCol;     // Tuerkis
     const juce::Colour randomCol = slideCol;   // Lavendel
     const juce::Colour outCol    = accCol;     // Gelb
+    const juce::Colour crCol     = slideCol;   // Lavendel (Antwort)
 
     void drawCard (juce::Graphics& g, juce::Rectangle<int> r, const juce::String& title, juce::Colour c)
     {
@@ -126,6 +128,38 @@ GrinderEditor::GrinderEditor (GrinderProcessor& p)
     kAcc.setup (*this, a, ParamIDs::accVel, "Accent", outCol);
     kAcc.slider.setTooltip ("Velocity of steps with ACC");
 
+    // CALL & RESPONSE
+    barsSwitch = std::make_unique<ChoiceSwitch> (*a.getParameter (ParamIDs::crBars), juce::StringArray { "1", "2", "4", "8" }, crCol);
+    barsSwitch->setTooltip ("Bars: how long the call plays before the response answers (and the length of the SEQ file)");
+    addAndMakeVisible (*barsSwitch);
+    modeSwitch = std::make_unique<ChoiceSwitch> (*a.getParameter (ParamIDs::crMode), juce::StringArray { "MIRROR", "REVERSE", "ANSWER", "VARY" }, crCol);
+    modeSwitch->setTooltip ("How the response answers: MIRROR = melody upside down, REVERSE = backwards, "
+                            "ANSWER = same rhythm a fifth away, resolving to the root, VARY = second half varied. "
+                            "All notes stay in the scale of your sequence");
+    addAndMakeVisible (*modeSwitch);
+    kTension.setup (*this, a, ParamIDs::crTension, "Tension", crCol, true);
+    kTension.slider.setTooltip ("Tension: low = close to the call, high = more changes, rests and tension notes");
+    newButton.setTooltip ("NEW: roll a different response (same mode and tension)");
+    newButton.onClick = [this] { processor.newVariation(); };
+    addAndMakeVisible (newButton);
+    setupPill (liveButton, *this, "Live: Grinder plays call and response in turns, switching on the bar. "
+                                  "The response goes out on the RESP channel, so a second synth can answer", crCol);
+    liveAtt = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (a, ParamIDs::crLive, liveButton);
+    {
+        juce::StringArray rc { "SAME" };
+        for (int i = 1; i <= 16; ++i) rc.add ("CH " + juce::String (i));
+        setupCombo (respBox, *this, rc, crCol, "MIDI channel of the response (LIVE and the RESPONSE file). SAME = same channel as the call");
+        respAtt = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (a, ParamIDs::crCh, respBox);
+    }
+    preview.setTooltip ("Call (orange) and response (lavender) as they come out of the MIDI files");
+    addAndMakeVisible (preview);
+    seqTile.setTooltip ("Drag the sequence as a MIDI file (BARS long) onto a track, e.g. to let a second synth play the same");
+    callTile.setTooltip ("Drag the CALL: the sequence, then a rest of the same length. Put it on synth 1");
+    respTile.setTooltip ("Drag the RESPONSE: a rest, then the answer. Put it on synth 2, at the same bar as the CALL. "
+                         "Both loop together and take turns");
+    for (auto* t : { &seqTile, &callTile, &respTile })
+        addAndMakeVisible (t);
+
     for (int i = 0; i < gr::kSteps; ++i)
     {
         cols[(size_t) i] = std::make_unique<StepColumn> (processor, i);
@@ -179,6 +213,14 @@ void GrinderEditor::paint (juce::Graphics& g)
     drawCard (g, cardRandom, "RANDOM", randomCol);
     drawCard (g, cardOutput, "OUTPUT", outCol);
     drawCard (g, cardSteps, "STEPS", pitchCol);
+    drawCard (g, cardCR, "CALL & RESPONSE", crCol);
+    smallLabel (g, "BARS", barsLabel);
+    smallLabel (g, "MODE", modeLabel);
+    smallLabel (g, "RESP", respLabel);
+    g.setColour (textDim);
+    g.setFont (juce::FontOptions (9.5f));
+    g.drawText (juce::String ("based on ") + noteName (processor.exportRoot()),
+                cardCR.getX() + 160, cardCR.getY() + 8, 120, 20, juce::Justification::centredLeft);
 
     smallLabel (g, "RATE", rateLabel);
     smallLabel (g, "ORDER", orderLabel);
@@ -270,6 +312,34 @@ void GrinderEditor::resized()
         auto c = cardOutput.reduced (12, 0).withTrimmedTop (30);
         Knob::layoutRow (c.withTrimmedBottom (6), { &kVel, &kAcc });
     }
+    // CALL & RESPONSE
+    {
+        r.removeFromTop (gap);
+        cardCR = r.removeFromTop (crH);
+        auto c = cardCR.reduced (12, 8);
+        // rechts: Zieh-Felder und Vorschau ueber die ganze Hoehe
+        respTile.setBounds (c.removeFromRight (78));  c.removeFromRight (8);
+        callTile.setBounds (c.removeFromRight (78));  c.removeFromRight (8);
+        seqTile.setBounds (c.removeFromRight (78));   c.removeFromRight (12);
+        preview.setBounds (c.removeFromRight (172));  c.removeFromRight (12);
+        // links: Bedienung unter dem Titel
+        c = c.withTrimmedTop (24);
+        auto col = [&] (int w) { auto x = c.removeFromLeft (w); c.removeFromLeft (10); return x; };
+        auto b = col (118);
+        barsLabel = b.removeFromTop (14).withTrimmedTop (2);
+        barsSwitch->setBounds (b.removeFromTop (28).reduced (0, 1));
+        auto m = col (262);
+        modeLabel = m.removeFromTop (14).withTrimmedTop (2);
+        modeSwitch->setBounds (m.removeFromTop (28).reduced (0, 1));
+        kTension.setBounds (col (62).withTrimmedTop (-22), 14);
+        auto nb = col (52);
+        newButton.setBounds (nb.withTrimmedTop (14).removeFromTop (28));
+        auto lv = col (62);
+        liveButton.setBounds (lv.withTrimmedTop (14).removeFromTop (28));
+        auto rc = col (78);
+        respLabel = rc.removeFromTop (14).withTrimmedTop (2);
+        respBox.setBounds (rc.removeFromTop (28).reduced (0, 1));
+    }
     // STEPS
     {
         cardSteps = r.withTrimmedTop (gap).withTrimmedBottom (margin);
@@ -295,4 +365,10 @@ void GrinderEditor::timerCallback()
         repaintArea (cardPlay);
     }
     shownStage = stage;
+    preview.refresh();
+    if (processor.exportRoot() != shownExportRoot)
+    {
+        shownExportRoot = processor.exportRoot();
+        repaintArea (cardCR);
+    }
 }

@@ -19,6 +19,7 @@ GrinderProcessor::GrinderProcessor()
     raw.len = r (length); raw.gate = r (gate); raw.order = r (order); raw.rnd = r (rnd);
     raw.rndP = r (rndPitch); raw.rndO = r (rndOct); raw.rndA = r (rndAcc); raw.velRnd = r (velRnd);
     raw.swing = r (swing); raw.vel = r (vel); raw.acc = r (accVel); raw.outCh = r (outCh); raw.tempo = r (tempo);
+    raw.crBars = r (crBars); raw.crMode = r (crMode); raw.crTension = r (crTension); raw.crLive = r (crLive); raw.crCh = r (crCh);
     for (int i = 0; i < gr::kSteps; ++i)
     {
         raw.pitch[(size_t) i] = r (pitch (i)); raw.oct[(size_t) i] = r (oct (i)); raw.slide[(size_t) i] = r (slide (i));
@@ -65,6 +66,15 @@ APVTS::ParameterLayout GrinderProcessor::createLayout()
     l.add (std::make_unique<juce::AudioParameterChoice> (id (outCh), "MIDI Out Channel", outChoices, 0));
     l.add (std::make_unique<juce::AudioParameterFloat> (id (tempo), "Tempo (no host)", juce::NormalisableRange<float> (40.0f, 240.0f, 1.0f), 120.0f,
         juce::AudioParameterFloatAttributes().withLabel ("BPM")));
+
+    // Call & Response
+    l.add (std::make_unique<juce::AudioParameterChoice> (id (crBars), "C&R Bars", juce::StringArray { "1", "2", "4", "8" }, 0));
+    l.add (std::make_unique<juce::AudioParameterChoice> (id (crMode), "C&R Mode", juce::StringArray { "MIRROR", "REVERSE", "ANSWER", "VARY" }, 2));
+    l.add (std::make_unique<juce::AudioParameterFloat> (id (crTension), "C&R Tension", juce::NormalisableRange<float> (0.0f, 1.0f, 0.01f), 0.3f, pct));
+    l.add (std::make_unique<juce::AudioParameterBool> (id (crLive), "C&R Live", false));
+    juce::StringArray respCh { "SAME" };
+    for (int i = 1; i <= 16; ++i) respCh.add ("CH " + juce::String (i));
+    l.add (std::make_unique<juce::AudioParameterChoice> (id (crCh), "C&R Response Channel", respCh, 2));
 
     for (int i = 0; i < gr::kSteps; ++i)
     {
@@ -127,9 +137,29 @@ void GrinderProcessor::randomizeSteps()
 }
 
 //==============================================================================
-void GrinderProcessor::readSettings()
+void GrinderProcessor::readSettings() { readInto (settings); }
+
+gr::Settings GrinderProcessor::currentSettings() const
 {
-    auto& s = settings;
+    gr::Settings s;
+    readInto (s);
+    return s;
+}
+
+gr::Settings GrinderProcessor::responseSettings() const
+{
+    return gr::makeResponse (currentSettings(), (int) std::lround (raw.crMode->load()), raw.crTension->load(),
+                             (std::uint32_t) crSeed.load());
+}
+
+int GrinderProcessor::callBars() const
+{
+    static const int bars[] = { 1, 2, 4, 8 };
+    return bars[juce::jlimit (0, 3, (int) std::lround (raw.crBars->load()))];
+}
+
+void GrinderProcessor::readInto (gr::Settings& s) const
+{
     s.on = raw.on->load() > 0.5f;
     s.latch = raw.latch->load() > 0.5f;
     s.quant = raw.quant->load() > 0.5f;
@@ -210,15 +240,66 @@ void GrinderProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
             if (auto q = pos->getPpqPosition()) { clk.hasPpq = true; clk.ppq = *q; }
         }
 
-    core.process (settings, clk, inEvents.data(), (int) inEvents.size(), n, outEvents);
+    if (clk.bpm > 0.0) lastBpm.store (clk.bpm);
+    if (auto* ph = getPlayHead())
+        if (auto pos = ph->getPosition())
+            if (auto ts = pos->getTimeSignature())
+                if (ts->numerator > 0 && ts->denominator > 0)
+                    barBeats.store (juce::jlimit (1, 32, ts->numerator * 4 / ts->denominator));
 
-    int starts = 0;
+    pendingOut = &out;
+    pendingStarts = 0;
+    // Note-Offs von Panic / All Notes Off (vor dem Sequencer erzeugt) zuerst ausgeben
     for (const auto& e : outEvents)
+        if (! e.on)
+        {
+            const auto k = (size_t) juce::jlimit (0, 127, e.note);
+            out.addEvent (juce::MidiMessage::noteOff (juce::jlimit (1, 16, noteCh[k] > 0 ? noteCh[k] : ch), e.note), e.offset);
+        }
+    outEvents.clear();
+    const bool live = raw.crLive->load() > 0.5f;
+    if (! live)
     {
-        const auto k = (size_t) juce::jlimit (0, 127, e.note);
-        if (e.on) { noteCh[k] = ch; out.addEvent (juce::MidiMessage::noteOn (ch, e.note, (juce::uint8) e.vel), e.offset); ++starts; }
-        else      out.addEvent (juce::MidiMessage::noteOff (juce::jlimit (1, 16, noteCh[k] > 0 ? noteCh[k] : ch), e.note), e.offset);
+        livePhase.store (0);
+        runCore (settings, clk, 0, n, ch);
     }
+    else
+    {
+        // LIVE: Call und Response wechseln sich ab, jeweils "C&R Bars" Takte, genau auf der Taktgrenze
+        respSettings = gr::makeResponse (settings, (int) std::lround (raw.crMode->load()), raw.crTension->load(),
+                                         (std::uint32_t) crSeed.load());
+        const int rc = (int) std::lround (raw.crCh->load());   // 0 = gleicher Kanal
+        const int respCh = rc == 0 ? ch : juce::jlimit (1, 16, rc);
+        const bool hostRun = clk.hostPlaying && clk.hasPpq;
+        const double beat0 = hostRun ? clk.ppq : core.nextFreeBeat();
+        const double cycle = (double) (callBars() * beatsPerBar());
+        const double spb = 60.0 / juce::jlimit (20.0, 999.0, clk.bpm) * sr;
+        const double idx = std::floor (beat0 / cycle + 1.0e-12);
+        int phase0 = ((long long) idx % 2 + 2) % 2;
+        // Grenze in Samples; der Step auf der Grenze darf erst im zweiten Teil feuern (der Kern rundet auf +-0.5 Samples)
+        const int split = (int) std::floor (((idx + 1.0) * cycle - beat0) * spb);
+        if (split <= 0)
+        {
+            phase0 = 1 - phase0;   // Grenze liegt im ersten Sample: ganzer Block gehoert schon zur naechsten Phase
+            runCore (phase0 == 0 ? settings : respSettings, clk, 0, n, phase0 == 0 ? ch : respCh);
+            livePhase.store (phase0);
+        }
+        else if (split < n)
+        {
+            runCore (phase0 == 0 ? settings : respSettings, clk, 0, split, phase0 == 0 ? ch : respCh);
+            gr::Clock c2 = clk;
+            c2.ppq = clk.ppq + (double) split / spb;
+            runCore (phase0 == 0 ? respSettings : settings, c2, split, n - split, phase0 == 0 ? respCh : ch);
+            livePhase.store (1 - phase0);
+        }
+        else
+        {
+            runCore (phase0 == 0 ? settings : respSettings, clk, 0, n, phase0 == 0 ? ch : respCh);
+            livePhase.store (phase0);
+        }
+    }
+    const int starts = pendingStarts;
+    if (core.lastRoot() >= 0) lastRoot.store (core.lastRoot());
     if (starts > 0) viewFlash.fetch_add (starts);
     viewStage.store (core.stage());
     viewRoot.store (core.rootNote());
@@ -227,11 +308,111 @@ void GrinderProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mid
     midi.swapWith (out);
 }
 
+// Ein Stueck des Blocks durch den Sequencer (from..from+num), Ausgabe auf "channel"
+void GrinderProcessor::runCore (const gr::Settings& s, const gr::Clock& clk, int from, int num, int channel)
+{
+    subIn.clear();
+    for (const auto& e : inEvents)
+        if (e.offset >= from && e.offset < from + num)
+            subIn.push_back ({ e.offset - from, e.on, e.note });
+    outEvents.clear();
+    core.process (s, clk, subIn.data(), (int) subIn.size(), num, outEvents);
+    for (const auto& e : outEvents)
+    {
+        const auto k = (size_t) juce::jlimit (0, 127, e.note);
+        const int pos = from + e.offset;
+        if (e.on) { noteCh[k] = channel; pendingOut->addEvent (juce::MidiMessage::noteOn (channel, e.note, (juce::uint8) e.vel), pos); ++pendingStarts; }
+        else      pendingOut->addEvent (juce::MidiMessage::noteOff (juce::jlimit (1, 16, noteCh[k] > 0 ? noteCh[k] : channel), e.note), pos);
+    }
+}
+
+//==============================================================================
+// MIDI-Export: SEQ = Sequenz ueber "Bars" Takte; CALL = Call + gleich lange Pause; RESPONSE = Pause + Antwort
+void GrinderProcessor::renderNotes (ExportKind kind, std::vector<gr::PNote>& out, double& totalBeats) const
+{
+    out.clear();
+    const double cycle = (double) (callBars() * beatsPerBar());
+    const int root = exportRoot();
+    if (kind == exportSeq)
+    {
+        totalBeats = cycle;
+        gr::render (currentSettings(), root, cycle, 0.0, out);
+    }
+    else if (kind == exportCall)
+    {
+        totalBeats = 2.0 * cycle;
+        gr::render (currentSettings(), root, cycle, 0.0, out);
+    }
+    else
+    {
+        totalBeats = 2.0 * cycle;
+        gr::render (responseSettings(), root, cycle, cycle, out);
+    }
+}
+
+juce::File GrinderProcessor::writeMidiFile (ExportKind kind) const
+{
+    std::vector<gr::PNote> notes;
+    double total = 0.0;
+    renderNotes (kind, notes, total);
+
+    constexpr int tpq = 960;
+    const int ch = juce::jlimit (1, 16, (int) std::lround (raw.outCh->load()) + 1);
+    const int rc = (int) std::lround (raw.crCh->load());
+    const int fileCh = (kind == exportResponse && rc > 0) ? rc : ch;
+    static const char* kinds[] = { "Sequence", "Call", "Response" };
+    static const char* modes[] = { "Mirror", "Reverse", "Answer", "Vary" };
+    juce::String name = juce::String ("Grinder ") + kinds[kind];
+    if (kind == exportResponse)
+        name << " " << modes[juce::jlimit (0, 3, (int) std::lround (raw.crMode->load()))];
+
+    juce::MidiMessageSequence seq;
+    auto tn = juce::MidiMessage::textMetaEvent (3, name);
+    tn.setTimeStamp (0.0);
+    seq.addEvent (tn);
+    auto tempoEv = juce::MidiMessage::tempoMetaEvent ((int) std::lround (60000000.0 / juce::jlimit (20.0, 999.0, lastBpm.load())));
+    tempoEv.setTimeStamp (0.0);
+    seq.addEvent (tempoEv);
+    auto ts = juce::MidiMessage::timeSignatureMetaEvent (beatsPerBar(), 4);
+    ts.setTimeStamp (0.0);
+    seq.addEvent (ts);
+    for (const auto& p : notes)
+    {
+        const double t0 = std::round (p.start * tpq), t1 = std::round ((p.start + p.len) * tpq);
+        auto on = juce::MidiMessage::noteOn (fileCh, p.note, (juce::uint8) p.vel);
+        on.setTimeStamp (t0);
+        auto off = juce::MidiMessage::noteOff (fileCh, p.note);
+        off.setTimeStamp (juce::jmax (t0 + 1.0, t1));
+        seq.addEvent (on);
+        seq.addEvent (off);
+    }
+    seq.updateMatchedPairs();
+    auto eot = juce::MidiMessage::endOfTrack();
+    eot.setTimeStamp (std::round (total * tpq));   // Clip-Laenge inkl. Pause
+    seq.addEvent (eot);
+    seq.sort();
+
+    juce::MidiFile mf;
+    mf.setTicksPerQuarterNote (tpq);
+    mf.addTrack (seq);
+
+    auto dir = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("Grinder MIDI");
+    dir.createDirectory();
+    const auto file = dir.getChildFile (name + " " + noteName (exportRoot()).replace ("#", "s") + " "
+                                        + juce::String (callBars()) + (callBars() == 1 ? " bar" : " bars") + ".mid");
+    file.deleteFile();
+    if (auto os = file.createOutputStream())
+        mf.writeTo (*os, 1);
+    return file;
+}
+
 //==============================================================================
 void GrinderProcessor::getStateInformation (juce::MemoryBlock& dest)
 {
     auto state = apvts.copyState();
     state.setProperty ("uiScale", uiScale.load(), nullptr);
+    state.setProperty ("crSeed", crSeed.load(), nullptr);
+    state.setProperty ("lastRoot", lastRoot.load(), nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, dest);
 }
@@ -245,6 +426,8 @@ void GrinderProcessor::setStateInformation (const void* data, int size)
     if (! state.hasType (apvts.state.getType()))
         return;
     uiScale.store (juce::jlimit (0.6f, 2.0f, (float) state.getProperty ("uiScale", 1.0f)));
+    crSeed.store ((int) state.getProperty ("crSeed", 1));
+    lastRoot.store (juce::jlimit (0, 127, (int) state.getProperty ("lastRoot", 60)));
     apvts.replaceState (state);
 }
 
